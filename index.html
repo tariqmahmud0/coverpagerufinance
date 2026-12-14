@@ -48,6 +48,17 @@
             --sab: env(safe-area-inset-bottom, 0px);
             --sal: env(safe-area-inset-left, 0px);
             --sar: env(safe-area-inset-right, 0px);
+            --theme-color: #003366;
+            --theme-light: #eef4fc;
+            --theme-accent: #004080;
+            --font-family: "Times New Roman", Times, "EB Garamond", serif;
+            --target-size: 24px;
+        }
+
+        @media (pointer: coarse) {
+            :root {
+                --target-size: 40px;
+            }
         }
 
         * {
@@ -58,48 +69,90 @@
             touch-action: manipulation;
         }
 
-        nav {
+        .safe-nav {
             padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
-            padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
-            padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+            padding-left: max(0.625rem, env(safe-area-inset-left, 0px));
+            padding-right: max(0.625rem, env(safe-area-inset-right, 0px));
         }
 
-        #mobile-floating-editor-actions,
-        #mobile-floating-preview-actions {
-            bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem)) !important;
-            right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
-        }
-
-        /* Prevent horizontal layout shifts without breaking position: sticky */
-        html {
-            overflow-x: clip;
-            width: 100%;
-        }
-        body {
-            overflow-x: clip;
-            width: 100%;
-        }
-
-        /* Floating action buttons explicit positioning */
+        /* Floating action buttons explicit positioning with mobile safe-area */
         #mobile-floating-editor-actions {
             position: fixed !important;
-            bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.8rem)) !important;
-            right: max(0.85rem, env(safe-area-inset-right, 0px)) !important;
+            bottom: max(0.85rem, calc(env(safe-area-inset-bottom, 0px) + 0.65rem)) !important;
+            right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
             left: auto !important;
         }
 
         #mobile-floating-preview-actions {
             position: fixed !important;
-            bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.8rem)) !important;
-            right: max(0.85rem, env(safe-area-inset-right, 0px)) !important;
-            left: max(0.85rem, env(safe-area-inset-left, 0px)) !important;
+            bottom: max(0.85rem, calc(env(safe-area-inset-bottom, 0px) + 0.65rem)) !important;
+            right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
+            left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
         }
 
-        :root {
-            --theme-color: #003366;
-            --theme-light: #eef4fc;
-            --theme-accent: #004080;
-            --font-family: "Times New Roman", Times, "EB Garamond", serif;
+        .sidebar-scroll-area {
+            scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        .no-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Native Modal Dialog Top-Layer & Scroll Containment */
+        dialog:not([open]) {
+            display: none;
+        }
+        dialog:modal {
+            overscroll-behavior: contain;
+            max-width: calc(100vw - 1.25rem);
+            max-height: 92dvh;
+            margin: auto;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: inherit;
+        }
+        dialog::backdrop {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        /* Touch-friendly minimum targets on touch devices */
+        @media (pointer: coarse) {
+            #sidebar-panel input:not([type="range"]):not([type="color"]):not([type="file"]),
+            #sidebar-panel select,
+            #mobile-tab-bar button,
+            #modal-install-app button {
+                min-height: 40px;
+            }
+        }
+
+        /* Compact Header & Toolbar on Short / Landscape Phone Screens */
+        @media (max-height: 520px) {
+            .safe-nav {
+                padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+                padding-bottom: 0.35rem;
+            }
+            #mobile-tab-bar {
+                padding: 0.25rem 0.375rem;
+            }
+            #mobile-tab-bar button {
+                padding-top: 0.35rem;
+                padding-bottom: 0.35rem;
+                min-height: 34px;
+            }
+            .preview-toolbar {
+                padding-top: 0.3rem;
+                padding-bottom: 0.3rem;
+                gap: 0.25rem;
+            }
         }
 
         html, body {
@@ -107,6 +160,7 @@
             height: 100dvh;
             overflow: hidden;
             width: 100%;
+            overflow-wrap: break-word;
         }
 
         body {
@@ -174,6 +228,7 @@
             transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
             transform-origin: top center;
             will-change: transform;
+            margin: 0 auto;
         }
 
         /* Custom Scrollbars */
@@ -1362,10 +1417,10 @@
     <!-- Unified Sticky Header (Navbar + Mobile Tabs) -->
     <header id="main-header" class="sticky top-0 z-50 bg-slate-900 border-b border-blue-900/60 shadow-xl shrink-0 backdrop-blur-md">
         <!-- Top Navigation Header -->
-        <nav class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white px-2.5 sm:px-5 md:px-6 py-2 sm:py-2.5 flex justify-between items-center z-30">
-            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <nav class="safe-nav bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white px-2.5 sm:px-5 md:px-6 py-2 sm:py-2.5 flex justify-between items-center gap-2 z-30">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 <a href="./"
-                    class="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl bg-white hover:bg-slate-100 flex items-center justify-center p-1 shadow-md border border-blue-400/30 shrink-0 transition-transform duration-200 hover:scale-105 group cursor-pointer"
+                    class="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl bg-white hover:bg-slate-100 flex items-center justify-center p-1 shadow-md border border-blue-400/30 shrink-0 transition-transform duration-200 hover:scale-105 group cursor-pointer"
                     title="Cover Page Generator - Home">
                     <img src="assets/images/RU_Official_Logo.png" alt="Cover Page Generator" class="w-full h-full object-contain group-hover:scale-105 transition duration-200">
                 </a>
@@ -1379,33 +1434,42 @@
             </div>
 
             <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-                <button onclick="fillSampleData()"
-                    class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1 shadow-sm cursor-pointer"
-                    title="Fill Sample Data">
+                <button type="button" id="btn-pwa-install" onclick="openInstallModalOrPrompt()"
+                    class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold shadow-md flex items-center gap-1 border border-blue-400/40 hover:shadow-indigo-500/25 transition cursor-pointer whitespace-nowrap"
+                    title="Install App on Android, iOS, Windows, Mac, Linux" aria-label="Install Web App">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span class="hidden min-[400px]:inline">Install</span>
+                </button>
+
+                <button type="button" onclick="fillSampleData()"
+                    class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1 shadow-sm cursor-pointer whitespace-nowrap"
+                    title="Fill Sample Data" aria-label="Fill Sample Data">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400 shrink-0"
-                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     <span class="hidden sm:inline">Sample</span>
                 </button>
 
-                <button onclick="window.print()"
-                    class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition hidden md:flex items-center gap-1.5 shadow-sm cursor-pointer"
+                <button type="button" onclick="window.print()"
+                    class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition hidden md:flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap"
                     title="High-res Vector Print / Save as PDF">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
+                        stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
                     <span>Print</span>
                 </button>
 
-                <button id="download-btn" onclick="downloadPDF()"
-                    class="download-pdf-btn bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-2.5 sm:px-4 py-1.5 rounded-lg font-bold shadow-lg shadow-emerald-950/40 hover:shadow-emerald-700/30 transition duration-200 flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm border border-emerald-400/40 cursor-pointer"
+                <button type="button" id="download-btn" onclick="downloadPDF()"
+                    class="download-pdf-btn bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-2.5 sm:px-4 py-1.5 rounded-lg font-bold shadow-lg shadow-emerald-950/40 hover:shadow-emerald-700/30 transition duration-200 flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm border border-emerald-400/40 cursor-pointer whitespace-nowrap"
                     title="Download exact 1-page A4 PDF">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
+                        viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
@@ -1436,11 +1500,11 @@
     </header>
 
     <!-- Main Workspace -->
-    <div class="flex flex-1 overflow-hidden flex-col md:flex-row relative">
+    <div class="flex flex-1 min-h-0 overflow-hidden flex-col md:flex-row relative">
 
         <!-- Left Sidebar Form (Inputs & Styling Options) -->
         <div id="sidebar-panel"
-            class="sidebar-panel w-full md:w-[420px] lg:w-[460px] bg-slate-50 md:border-r border-slate-200 flex flex-col h-full z-10 shadow-lg md:flex shrink-0">
+            class="sidebar-panel w-full md:w-[340px] lg:w-[410px] xl:w-[450px] 2xl:w-[480px] min-h-0 bg-slate-50 md:border-r border-slate-200 flex flex-col h-full z-10 shadow-lg md:flex shrink-0">
 
             <!-- Sidebar Header -->
             <div class="p-3.5 sm:p-4 bg-white border-b border-slate-200 flex justify-between items-center shrink-0">
@@ -1454,15 +1518,15 @@
                 </span>
                 <div class="flex items-center gap-3">
                     <button onclick="resetForm()"
-                        class="text-xs text-rose-600 hover:text-rose-700 font-semibold hover:underline">Reset</button>
+                        class="text-xs text-rose-600 hover:text-rose-700 font-semibold hover:underline cursor-pointer">Reset</button>
                 </div>
             </div>
 
             <!-- Scrollable Input Form -->
-            <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 pb-36 sm:pb-28 space-y-4 sm:space-y-5">
+            <div class="sidebar-scroll-area flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 pb-36 sm:pb-28 space-y-4 sm:space-y-5">
                 <!-- Cover Page Layout Template Selector -->
                 <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between items-center gap-2 flex-wrap">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
@@ -1473,7 +1537,7 @@
                     </div>
 
                     <!-- 6 Visual Clickable Layout Option Cards -->
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-2 min-[340px]:grid-cols-3 gap-2">
                         <button type="button" onclick="updateLayout('classic')" id="btn-layout-classic"
                             class="layout-card-btn active-layout p-2 rounded-lg text-center flex flex-col items-center justify-center gap-1 bg-white cursor-pointer"
                             title="Classic University Academic Style">
@@ -1664,7 +1728,7 @@
 
                 <!-- Watermark Settings Control Box -->
                 <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between items-center gap-2 flex-wrap">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
@@ -1774,7 +1838,7 @@
 
                     <!-- Logo Controls with RU LOGO, Toggle, and Custom Options -->
                     <div class="pt-2 border-t border-slate-100 space-y-2">
-                        <div class="flex justify-between items-center">
+                        <div class="flex justify-between items-center gap-2 flex-wrap">
                             <label class="block text-xs font-semibold text-slate-700">University Logo Options</label>
                             <button type="button" id="btn-toggle-logo" onclick="toggleLogoVisibility()"
                                 class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1 rounded-lg border border-rose-200 flex items-center gap-1 transition">
@@ -1848,22 +1912,23 @@
                                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                                     <span>Title Case</span>
                                 </button>
-                                <div class="relative group">
-                                    <button type="button" class="px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-md border border-slate-200 transition-colors whitespace-nowrap">
+                                <div class="relative group" id="title-case-dropdown">
+                                    <button type="button" id="title-case-dropdown-btn" onclick="toggleTitleCaseMenu(event)" aria-haspopup="true" aria-expanded="false"
+                                        class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-md border border-slate-200 transition-colors whitespace-nowrap cursor-pointer">
                                         Case ▾
                                     </button>
-                                    <div class="hidden group-hover:block absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-30 min-w-[150px] text-xs">
-                                        <button type="button" onclick="formatInputFieldCase('in-title', 'academic')" class="w-full text-left px-3 py-1.5 hover:bg-blue-50 hover:text-blue-700 font-medium flex items-center gap-1.5">
+                                    <div id="title-case-dropdown-menu" class="hidden group-hover:block absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-30 min-w-[160px] text-xs">
+                                        <button type="button" onclick="formatInputFieldCase('in-title', 'academic'); closeTitleCaseMenu();" class="w-full text-left px-3 py-2 hover:bg-blue-50 hover:text-blue-700 font-medium flex items-center gap-1.5 cursor-pointer">
                                             <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                                             <span>Academic Title</span>
                                         </button>
-                                        <button type="button" onclick="formatInputFieldCase('in-title', 'upper')" class="w-full text-left px-3 py-1.5 hover:bg-blue-50 hover:text-blue-700 text-slate-700">
+                                        <button type="button" onclick="formatInputFieldCase('in-title', 'upper'); closeTitleCaseMenu();" class="w-full text-left px-3 py-2 hover:bg-blue-50 hover:text-blue-700 text-slate-700 cursor-pointer">
                                             UPPERCASE
                                         </button>
-                                        <button type="button" onclick="formatInputFieldCase('in-title', 'sentence')" class="w-full text-left px-3 py-1.5 hover:bg-blue-50 hover:text-blue-700 text-slate-700">
+                                        <button type="button" onclick="formatInputFieldCase('in-title', 'sentence'); closeTitleCaseMenu();" class="w-full text-left px-3 py-2 hover:bg-blue-50 hover:text-blue-700 text-slate-700 cursor-pointer">
                                             Sentence case
                                         </button>
-                                        <button type="button" onclick="formatInputFieldCase('in-title', 'startcase')" class="w-full text-left px-3 py-1.5 hover:bg-blue-50 hover:text-blue-700 text-slate-700">
+                                        <button type="button" onclick="formatInputFieldCase('in-title', 'startcase'); closeTitleCaseMenu();" class="w-full text-left px-3 py-2 hover:bg-blue-50 hover:text-blue-700 text-slate-700 cursor-pointer">
                                             Capitalize Each Word
                                         </button>
                                     </div>
@@ -1877,11 +1942,11 @@
 
                     <!-- Dynamic Course Selector (Auto-Fill) -->
                     <div class="bg-blue-50/50 p-2.5 rounded-lg border border-blue-100 space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px]">
+                        <div class="flex items-center justify-between gap-1.5 flex-wrap text-[11px]">
                             <label class="font-bold text-slate-700 flex items-center gap-1">
                                 <span>Select Department Course (Auto-Fill):</span>
                             </label>
-                            <span class="text-[10px] text-blue-600 font-medium">● 40 Official Courses</span>
+                            <span class="text-[10px] text-blue-600 font-medium whitespace-nowrap">● 40 Official Courses</span>
                         </div>
                         <select id="select-course" onchange="onCourseSelected(this.value)"
                             class="w-full text-xs p-2 bg-white border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium text-slate-800 shadow-inner cursor-pointer">
@@ -2046,21 +2111,21 @@
                             </button>
                         </div>
                         <div class="bg-blue-50/70 p-2.5 rounded-xl rounded-tr-none border border-blue-200 space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px]">
+                        <div class="flex items-center justify-between gap-1.5 flex-wrap text-[11px]">
                             <label class="font-bold text-slate-700 flex items-center gap-1">
                                 <span>Select RU Faculty (Auto-Fill):</span>
                             </label>
-                            <span id="faculty-sync-status" class="text-[10px] text-blue-600 font-medium">● 22 Faculty
+                            <span id="faculty-sync-status" class="text-[10px] text-blue-600 font-medium whitespace-nowrap">● 22 Faculty
                                 Ready</span>
                         </div>
                         <select id="select-teacher" onchange="onTeacherSelected(this.value)"
                             class="w-full text-xs p-2 bg-white border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium text-slate-800 shadow-inner cursor-pointer">
                             <option value="">-- Select Teacher (Auto-Fill Designation) --</option>
                         </select>
-                        <div class="flex justify-between items-center text-[10px] text-slate-500 pt-0.5">
-                            <span>Portal: <a href="https://profile.ru.ac.bd/public/teachers/239" target="_blank"
-                                    class="text-blue-600 underline hover:text-blue-800 font-medium">profile.ru.ac.bd/public/teachers/239</a></span>
-                            <span class="text-slate-400 text-[9px]">Auto updates designations</span>
+                        <div class="flex justify-between items-center gap-1.5 flex-wrap text-[10px] text-slate-500 pt-0.5">
+                            <span class="min-w-0">Portal: <a href="https://profile.ru.ac.bd/public/teachers/239" target="_blank" rel="noopener noreferrer"
+                                    class="text-blue-600 underline hover:text-blue-800 font-medium break-all">profile.ru.ac.bd/public/teachers/239</a></span>
+                            <span class="text-slate-400 text-[9px] whitespace-nowrap">Auto updates designations</span>
                         </div>
                     </div>
                 </div>
@@ -2107,8 +2172,8 @@
                         কভার পেজে <strong>Submitted To</strong> এবং <strong>Submitted By</strong> বক্সের অবস্থান পছন্দ করুন:
                     </p>
 
-                    <!-- 2 Visual Clickable Order Option Cards: Side-by-Side on all screens -->
-                    <div class="grid grid-cols-2 gap-2">
+                    <!-- 2 Visual Clickable Order Option Cards: Side-by-Side on >=380px, stacked on tiny 320px screens -->
+                    <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
                         <button type="button" id="btn-order-to-by" onclick="updateSubmissionOrder('to-by')"
                             class="p-2 sm:p-2.5 rounded-lg border text-left flex items-start gap-1.5 sm:gap-2 bg-white border-blue-500 ring-2 ring-blue-500/20 shadow-xs cursor-pointer transition">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -2180,12 +2245,12 @@
 
                     <!-- Student Profile Quick-Save & 1-Click Load Bar -->
                     <div class="bg-blue-50/60 p-2.5 rounded-lg border border-blue-100 space-y-2">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
                             <label class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
                                 <span>Student Profile (সেভ ও ১-ক্লিক অটো-ফিল):</span>
                             </label>
                             <button type="button" onclick="saveCurrentStudentProfile()"
-                                class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white font-bold px-2 py-0.5 rounded shadow-xs flex items-center gap-1 transition"
+                                class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1 rounded shadow-xs flex items-center gap-1 transition cursor-pointer whitespace-nowrap"
                                 title="Save current student information as a reusable profile">
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
@@ -2353,7 +2418,7 @@
                                         </button>
                                     </div>
                                     <!-- MBA Combos -->
-                                    <div class="flex items-center gap-1.5 pt-1">
+                                    <div class="flex items-center flex-wrap gap-1.5 pt-1">
                                         <button type="button" onclick="setCombinedValue('MBA, 1st Semester')" data-combined-pill="MBA, 1st Semester"
                                             class="combined-pill-btn text-[10.5px] font-medium px-2.5 py-1 rounded bg-white hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 text-slate-700 transition shadow-xs">
                                             MBA (1st Sem)
@@ -2486,17 +2551,17 @@
 
         <!-- Right Side: Live Interactive Preview Workspace -->
         <div id="preview-panel"
-            class="preview-panel w-full md:w-auto flex-1 bg-slate-800/90 flex flex-col h-full overflow-hidden relative hidden md:flex">
+            class="preview-panel w-full md:w-auto flex-1 min-h-0 min-w-0 bg-slate-800/90 flex flex-col h-full overflow-hidden relative hidden md:flex">
 
-            <!-- Preview Controls Bar (2-Row Clean Layout) -->
+            <!-- Preview Controls Bar (2-Row Clean Responsive Layout) -->
             <div
-                class="preview-toolbar bg-slate-900/95 backdrop-blur text-white px-3 sm:px-4 py-2 border-b border-slate-700/60 flex flex-col gap-2 z-10 shadow-md shrink-0">
+                class="preview-toolbar bg-slate-900/95 backdrop-blur text-white px-2.5 sm:px-4 py-2 border-b border-slate-700/60 flex flex-col gap-2 z-10 shadow-md shrink-0">
                 <!-- Line 1: Header Title, 1-Page Fit badge & Orientation Toggle -->
-                <div class="flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap w-full">
-                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap">
+                <div class="flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap w-full">
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap min-w-0">
                         <span class="text-[11px] sm:text-xs font-bold tracking-wider uppercase text-slate-400 whitespace-nowrap shrink-0">Live A4 Preview</span>
                         <span
-                            class="text-[9.5px] sm:text-[11px] text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap shrink-0">
+                            class="hidden min-[380px]:inline-block text-[9.5px] sm:text-[11px] text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap shrink-0">
                             1-Page Fit
                         </span>
                     </div>
@@ -2504,58 +2569,58 @@
                     <!-- Orientation Quick Toggle in Toolbar -->
                     <div class="flex items-center bg-slate-950/70 border border-slate-700/80 rounded-lg p-0.5 shadow-inner shrink-0">
                         <button type="button" id="btn-toolbar-portrait" onclick="updateOrientation('portrait')"
-                            class="px-2 py-1 text-[11px] font-bold rounded-md transition flex items-center gap-1.5 bg-blue-600 text-white shadow whitespace-nowrap"
+                            class="px-1.5 sm:px-2 py-1 text-[11px] font-bold rounded-md transition flex items-center gap-1 sm:gap-1.5 bg-blue-600 text-white shadow whitespace-nowrap cursor-pointer"
                             title="Portrait Orientation (লম্বালম্বি - 210mm x 297mm)">
-                            <svg class="w-3 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/></svg>
+                            <svg class="w-3 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/></svg>
                             <span>Portrait</span>
                         </button>
                         <button type="button" id="btn-toolbar-landscape" onclick="updateOrientation('landscape')"
-                            class="px-2 py-1 text-[11px] font-medium rounded-md transition flex items-center gap-1.5 text-slate-400 hover:text-white whitespace-nowrap"
+                            class="px-1.5 sm:px-2 py-1 text-[11px] font-medium rounded-md transition flex items-center gap-1 sm:gap-1.5 text-slate-400 hover:text-white whitespace-nowrap cursor-pointer"
                             title="Landscape Orientation (আড়াআড়ি - 297mm x 210mm)">
-                            <svg class="w-3.5 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"/></svg>
+                            <svg class="w-3.5 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"/></svg>
                             <span>Landscape</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Line 2: Left-Right Position Swap Icon on Left, Zoom Controls (%, Fit, 100%) on Right -->
-                <div class="flex items-center justify-between gap-1.5 sm:gap-2 pt-1 border-t border-slate-800/80 flex-nowrap w-full">
+                <div class="flex items-center justify-between gap-1.5 sm:gap-2 pt-1 border-t border-slate-800/80 flex-wrap w-full">
                     <!-- Submission Position Quick Swap in Toolbar (Left-Right Swap Icon) -->
                     <button type="button" id="btn-toolbar-swap-submission" onclick="toggleSubmissionOrder()"
                         class="px-2 sm:px-2.5 py-1 text-[11px] font-medium rounded-md transition flex items-center gap-1 sm:gap-1.5 bg-slate-950/70 text-slate-300 hover:text-white border border-slate-700/80 hover:border-slate-500 shadow-inner cursor-pointer shrink-0 whitespace-nowrap"
-                        title="Swap Submitted To & Submitted By positions (পজিশন অদল-বদল)">
-                        <svg class="w-3.5 h-3.5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        title="Swap Submitted To & Submitted By positions (পজিশন অদল-বদল)" aria-label="Swap Submitted To and Submitted By positions">
+                        <svg class="w-3.5 h-3.5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                         </svg>
-                        <span id="toolbar-swap-label" class="hidden xs:inline sm:inline">To ⇄ By</span>
+                        <span id="toolbar-swap-label" class="hidden min-[390px]:inline">To ⇄ By</span>
                     </button>
 
                     <!-- Zoom Controls: -, %, +, Fit, 100% -->
-                    <div class="flex items-center gap-1 sm:gap-1.5">
-                        <button onclick="changeZoom(-0.05)"
+                    <div class="flex items-center gap-1 sm:gap-1.5 ml-auto">
+                        <button type="button" onclick="changeZoom(-0.05)"
                             class="p-1 sm:p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md border border-slate-700 transition cursor-pointer"
-                            title="Zoom Out">
+                            title="Zoom Out" aria-label="Zoom Out">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
+                                viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
                             </svg>
                         </button>
                         <span id="zoom-indicator"
-                            class="text-[11px] sm:text-xs font-mono font-semibold text-slate-300 min-w-[38px] text-center">80%</span>
-                        <button onclick="changeZoom(0.05)"
+                            class="text-[11px] sm:text-xs font-mono font-semibold text-slate-300 min-w-[36px] sm:min-w-[40px] text-center">80%</span>
+                        <button type="button" onclick="changeZoom(0.05)"
                             class="p-1 sm:p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md border border-slate-700 transition cursor-pointer"
-                            title="Zoom In">
+                            title="Zoom In" aria-label="Zoom In">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
+                                viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
                         </button>
-                        <button onclick="resetZoom()"
+                        <button type="button" onclick="resetZoom()"
                             class="px-2 py-1 text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md border border-slate-700 transition ml-0.5 cursor-pointer font-medium"
                             title="Fit Preview to Screen">
                             Fit
                         </button>
-                        <button onclick="setActualZoom()"
+                        <button type="button" onclick="setActualZoom()"
                             class="px-2 py-1 text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md border border-slate-700 transition cursor-pointer font-medium"
                             title="Actual 100% Size">
                             100%
@@ -2566,7 +2631,7 @@
 
             <!-- Preview Viewport -->
             <div
-                class="preview-outer flex-1 overflow-auto p-3 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-10 flex justify-center items-start">
+                class="preview-outer flex-1 min-h-0 overflow-auto p-3 sm:p-6 md:p-8 lg:p-10 pb-28 md:pb-10 block">
                 <div id="preview-scale-wrapper"
                     class="preview-scale-wrapper origin-top transition-transform duration-150 flex justify-center">
 
@@ -2674,12 +2739,238 @@
         </div>
     </div>
 
-    <!-- Universal Cross-Platform App Install Modal (Removed: runs natively in app) -->
+    <!-- Universal Cross-Platform App Install Modal (Native Accessible <dialog>) -->
+    <dialog id="modal-install-app" closedby="any" aria-labelledby="install-modal-title"
+        class="w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden text-slate-100">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full overflow-hidden flex flex-col max-h-[90dvh]">
+            <!-- Modal Header -->
+            <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-800/60 shrink-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <img src="assets/icons/favicon.png" alt="App Icon" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-md border border-blue-500/30 object-contain bg-slate-950 p-1 shrink-0">
+                    <div class="min-w-0">
+                        <h1 id="install-modal-title" class="text-sm sm:text-lg font-bold text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                            <span>Install App</span>
+                            <span class="text-[10px] sm:text-[11px] bg-blue-500/20 text-blue-300 font-semibold px-2 py-0.5 rounded-full border border-blue-500/30">All Devices</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-400 leading-snug">Install Cover Page Generator on Android, iOS, Windows, Mac &amp; Linux</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeInstallModal()" aria-label="Close install dialog"
+                    class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-xl transition border border-slate-700 text-base leading-none cursor-pointer shrink-0" title="Close">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Modal Body (Tabs + Device Instructions) -->
+            <div class="p-3.5 sm:p-5 overflow-y-auto space-y-3.5 sm:space-y-4">
+                <!-- Device Selector Tabs -->
+                <div class="flex items-center gap-1.5 p-1 bg-slate-950/70 border border-slate-800 rounded-xl overflow-x-auto no-scrollbar" role="tablist" aria-label="Device Platforms">
+                    <button type="button" role="tab" id="tab-btn-android" onclick="switchInstallTab('android')" aria-selected="true"
+                        class="install-tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-md cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        <span>Android</span>
+                    </button>
+                    <button type="button" role="tab" id="tab-btn-ios" onclick="switchInstallTab('ios')" aria-selected="false"
+                        class="install-tab-btn flex-1 min-w-[96px] py-2 px-2.5 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        <span>iPhone / iPad</span>
+                    </button>
+                    <button type="button" role="tab" id="tab-btn-windows" onclick="switchInstallTab('windows')" aria-selected="false"
+                        class="install-tab-btn flex-1 min-w-[82px] py-2 px-2.5 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>Windows</span>
+                    </button>
+                    <button type="button" role="tab" id="tab-btn-mac" onclick="switchInstallTab('mac')" aria-selected="false"
+                        class="install-tab-btn flex-1 min-w-[66px] py-2 px-2.5 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>Mac</span>
+                    </button>
+                    <button type="button" role="tab" id="tab-btn-linux" onclick="switchInstallTab('linux')" aria-selected="false"
+                        class="install-tab-btn flex-1 min-w-[70px] py-2 px-2.5 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Linux</span>
+                    </button>
+                </div>
+
+                <!-- Direct 1-Click Install Banner (Shows if browser supports beforeinstallprompt) -->
+                <div id="box-direct-install" class="hidden p-3 sm:p-3.5 bg-gradient-to-r from-blue-900/40 via-indigo-900/40 to-purple-900/40 border border-blue-500/40 rounded-xl flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <svg class="w-6 h-6 text-amber-300 shrink-0 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <div class="min-w-0">
+                            <h2 class="text-xs sm:text-sm font-bold text-white">1-Click Direct Install Ready</h2>
+                            <p class="text-[11px] text-blue-200/80">Install directly without manual steps</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="executeDirectInstall()" autofocus
+                        class="shrink-0 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Install Now</span>
+                    </button>
+                </div>
+
+                <!-- Panel: Android -->
+                <div id="install-panel-android" class="install-panel space-y-2.5 sm:space-y-3">
+                    <div class="flex items-center gap-2 text-emerald-400 font-semibold text-xs sm:text-sm">
+                        <span class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span>Android ফোনে যেভাবে অ্যাপ হিসেবে ইনস্টল করবেন:</span>
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-blue-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">1</span>
+                            <div><span class="font-bold text-white">Google Chrome বা Brave ব্রাউজারে</span> ওয়েবসাইটটি ওপেন করুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-blue-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">2</span>
+                            <div>ব্রাউজারের উপরে ডানে <span class="text-white font-bold bg-slate-700 px-1.5 py-0.5 rounded">⋮</span> (৩ ডট মেনু) চাপুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-blue-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">3</span>
+                            <div><span class="text-emerald-300 font-bold">"Install app"</span> অথবা <span class="text-emerald-300 font-bold">"Add to Home screen"</span> অপশনে চাপুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-blue-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">4</span>
+                            <div><span class="text-white font-bold">Install</span> এ চাপ দিলেই অ্যাপটি হোম স্ক্রিন ও অ্যাপ ড্রয়ারে চলে আসবে!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel: iOS (iPhone / iPad) -->
+                <div id="install-panel-ios" class="install-panel space-y-2.5 sm:space-y-3 hidden">
+                    <div class="flex items-center gap-2 text-cyan-400 font-semibold text-xs sm:text-sm">
+                        <span class="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span>iPhone ও iPad (iOS) এ যেভাবে ইনস্টল করবেন:</span>
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-cyan-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">1</span>
+                            <div>অ্যাপটি অবশ্যই <span class="text-cyan-300 font-bold">Safari (সাফারি)</span> ব্রাউজারে ওপেন করুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-cyan-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">2</span>
+                            <div>স্ক্রিনের নিচে (iPad-এ উপরে) থাকা <span class="text-white font-bold bg-slate-700 px-1.5 py-0.5 rounded inline-flex items-center gap-1">Share</span> বাটনে চাপুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-cyan-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">3</span>
+                            <div>মেনু নিচে স্ক্রল করে <span class="text-cyan-300 font-bold">"Add to Home Screen" (হোম স্ক্রিনে যোগ করুন)</span> এ চাপুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-cyan-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">4</span>
+                            <div>উপরে ডানে <span class="text-white font-bold">"Add"</span> বাটনে চাপুন। অ্যাপটি আপনার আইফোনের হোমস্ক্রিনে চলে আসবে!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel: Windows PC -->
+                <div id="install-panel-windows" class="install-panel space-y-2.5 sm:space-y-3 hidden">
+                    <div class="flex items-center gap-2 text-indigo-400 font-semibold text-xs sm:text-sm">
+                        <span class="p-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span>Windows PC বা ল্যাপটপে যেভাবে ইনস্টল করবেন:</span>
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">1</span>
+                            <div><span class="font-bold text-white">Microsoft Edge</span> অথবা <span class="font-bold text-white">Google Chrome</span> ব্রাউজারে খুলুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">2</span>
+                            <div>ব্রাউজারের অ্যাড্রেস বার (URL Bar) এর ডান পাশে থাকা <span class="text-indigo-300 font-bold bg-slate-700 px-1.5 py-0.5 rounded">App Available / Install (⊕)</span> আইকনে ক্লিক করুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">3</span>
+                            <div>অথবা মেন্যু (⋮) থেকে <span class="text-indigo-300 font-bold">"Apps" ➔ "Install Cover Page Generator"</span> সিলেক্ট করুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">4</span>
+                            <div>ডেস্কটপে শর্টকাট তৈরি হবে এবং ফুলস্ক্রিন সফটওয়্যার হিসেবে চলবে!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel: Mac (macOS) -->
+                <div id="install-panel-mac" class="install-panel space-y-2.5 sm:space-y-3 hidden">
+                    <div class="flex items-center gap-2 text-rose-400 font-semibold text-xs sm:text-sm">
+                        <span class="p-1.5 rounded-lg bg-rose-500/20 text-rose-300 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span>Apple Mac (macOS) এ যেভাবে ইনস্টল করবেন:</span>
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700/80 space-y-1.5">
+                            <div class="font-bold text-rose-300">Safari ব্রাউজার (macOS 14 Sonoma বা নতুন):</div>
+                            <p class="text-slate-300">উপরের মেনুবার থেকে <span class="text-white font-bold bg-slate-700 px-1.5 py-0.5 rounded">File</span> ➔ <span class="text-rose-300 font-bold">"Add to Dock..."</span> এ ক্লিক করুন ➔ তারপর <span class="text-white font-bold">Add</span> চাপুন। এটি ম্যাকের ডকে চলে আসবে।</p>
+                        </div>
+                        <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700/80 space-y-1.5">
+                            <div class="font-bold text-blue-300">Google Chrome / Edge ব্রাউজার:</div>
+                            <p class="text-slate-300">URL বারের ডানে থাকা <span class="text-white font-bold bg-slate-700 px-1.5 py-0.5 rounded">Install (⊕)</span> আইকন চাপুন অথবা মেনু থেকে <span class="text-blue-300 font-bold">"Install Cover Page Generator..."</span> চাপুন।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel: Linux -->
+                <div id="install-panel-linux" class="install-panel space-y-2.5 sm:space-y-3 hidden">
+                    <div class="flex items-center gap-2 text-amber-400 font-semibold text-xs sm:text-sm">
+                        <span class="p-1.5 rounded-lg bg-amber-500/20 text-amber-300 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span>Linux (Ubuntu / Debian / Fedora) এ যেভাবে ইনস্টল করবেন:</span>
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-amber-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">1</span>
+                            <div><span class="font-bold text-white">Google Chrome, Chromium, Brave বা Edge</span> এ সাইটটি ওপেন করুন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-amber-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">2</span>
+                            <div>URL বারের ডান পাশের <span class="text-amber-300 font-bold bg-slate-700 px-1.5 py-0.5 rounded">Install (⊕)</span> বাটনে চাপ দিন।</div>
+                        </div>
+                        <div class="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="w-5 h-5 rounded-full bg-amber-600/80 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">3</span>
+                            <div>লিনাক্সের Applications মেনু ও ড্যাশে অ্যাপ্লিকেশন হিসেবে যুক্ত হয়ে যাবে!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Badges -->
+                <div class="pt-2 border-t border-slate-800 grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 text-center">
+                    <div class="p-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                        <div class="text-emerald-400 font-bold text-xs">১০০% অফলাইন</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">ইন্টারনেট ছাড়াই চলবে</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                        <div class="text-blue-400 font-bold text-xs">দ্রুত গতি</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">১ ক্লিকে চালু হয়</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                        <div class="text-purple-400 font-bold text-xs">ফুলস্ক্রিন</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">ন্যাটিভ অ্যাপের মত</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-4 sm:px-5 py-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                    <span>PWA v2.0 Ready</span>
+                </span>
+                <button type="button" onclick="closeInstallModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-600 transition cursor-pointer">
+                    ঠিক আছে / Dismiss
+                </button>
+            </div>
+        </div>
+    </dialog>
+
     <!-- Floating Toast Notification -->
     <div id="toast"
-        class="toast-container fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-2xl border border-slate-700 text-sm transform translate-y-20 opacity-0 transition duration-300 pointer-events-none z-50 flex items-center gap-2">
+        class="toast-container fixed bottom-20 md:bottom-5 left-3 right-3 md:left-auto md:right-5 max-w-sm mx-auto md:mx-0 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-2xl border border-slate-700 text-sm transform translate-y-24 opacity-0 transition duration-300 pointer-events-none z-50 flex items-center gap-2">
         <span id="toast-icon" class="shrink-0 flex items-center" aria-hidden="true"></span>
-        <span id="toast-message">Notification</span>
+        <span id="toast-message" class="min-w-0 break-words">Notification</span>
     </div>
 
     <!-- Hidden Vector RU Emblem Template for Switching -->
@@ -2936,11 +3227,11 @@
             // Update Toolbar Buttons
             if (tbPortrait && tbLandscape) {
                 if (currentOrientation === 'portrait') {
-                    tbPortrait.className = "px-2 py-1 text-[11px] font-bold rounded-md transition flex items-center gap-1.5 bg-blue-600 text-white shadow";
-                    tbLandscape.className = "px-2 py-1 text-[11px] font-medium rounded-md transition flex items-center gap-1.5 text-slate-400 hover:text-white";
+                    tbPortrait.className = "px-1.5 sm:px-2 py-1 text-[11px] font-bold rounded-md transition flex items-center gap-1 sm:gap-1.5 bg-blue-600 text-white shadow whitespace-nowrap cursor-pointer";
+                    tbLandscape.className = "px-1.5 sm:px-2 py-1 text-[11px] font-medium rounded-md transition flex items-center gap-1 sm:gap-1.5 text-slate-400 hover:text-white whitespace-nowrap cursor-pointer";
                 } else {
-                    tbLandscape.className = "px-2 py-1 text-[11px] font-bold rounded-md transition flex items-center gap-1.5 bg-blue-600 text-white shadow";
-                    tbPortrait.className = "px-2 py-1 text-[11px] font-medium rounded-md transition flex items-center gap-1.5 text-slate-400 hover:text-white";
+                    tbLandscape.className = "px-1.5 sm:px-2 py-1 text-[11px] font-bold rounded-md transition flex items-center gap-1 sm:gap-1.5 bg-blue-600 text-white shadow whitespace-nowrap cursor-pointer";
+                    tbPortrait.className = "px-1.5 sm:px-2 py-1 text-[11px] font-medium rounded-md transition flex items-center gap-1 sm:gap-1.5 text-slate-400 hover:text-white whitespace-nowrap cursor-pointer";
                 }
             }
 
@@ -2977,11 +3268,11 @@
             const btnByTo = document.getElementById('btn-order-by-to');
             if (btnToBy && btnByTo) {
                 if (currentSubmissionOrder === 'to-by') {
-                    btnToBy.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-center sm:items-start gap-1.5 sm:gap-2 bg-white border-blue-500 ring-2 ring-blue-500/20 shadow-xs cursor-pointer transition";
-                    btnByTo.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-center sm:items-start gap-1.5 sm:gap-2 bg-white/70 border-slate-200 hover:border-slate-300 shadow-xs cursor-pointer transition";
+                    btnToBy.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-start gap-1.5 sm:gap-2 bg-white border-blue-500 ring-2 ring-blue-500/20 shadow-xs cursor-pointer transition";
+                    btnByTo.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-start gap-1.5 sm:gap-2 bg-white/70 border-slate-200 hover:border-slate-300 shadow-xs cursor-pointer transition";
                 } else {
-                    btnByTo.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-center sm:items-start gap-1.5 sm:gap-2 bg-white border-purple-500 ring-2 ring-purple-500/20 shadow-xs cursor-pointer transition";
-                    btnToBy.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-center sm:items-start gap-1.5 sm:gap-2 bg-white/70 border-slate-200 hover:border-slate-300 shadow-xs cursor-pointer transition";
+                    btnByTo.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-start gap-1.5 sm:gap-2 bg-white border-purple-500 ring-2 ring-purple-500/20 shadow-xs cursor-pointer transition";
+                    btnToBy.className = "p-2 sm:p-2.5 rounded-lg border text-left flex items-start gap-1.5 sm:gap-2 bg-white/70 border-slate-200 hover:border-slate-300 shadow-xs cursor-pointer transition";
                 }
             }
 
@@ -3104,13 +3395,22 @@
         };
 
         // Zoom Management & Responsive Auto-Fit
+        function getCoverPageDimensions() {
+            const coverPage = document.getElementById('cover-page');
+            const isLandscape = currentOrientation === 'landscape';
+            const fallbackW = isLandscape ? 1122 : 794;
+            const fallbackH = isLandscape ? 794 : 1121;
+            if (!coverPage) return { width: fallbackW, height: fallbackH };
+            const w = coverPage.offsetWidth || fallbackW;
+            const h = coverPage.offsetHeight || fallbackH;
+            return { width: w, height: h };
+        }
+
         function applyZoom() {
             if (scaleWrapper) {
                 scaleWrapper.style.transform = `scale(${currentZoom})`;
                 scaleWrapper.style.transformOrigin = 'top center';
-                const isLandscape = currentOrientation === 'landscape';
-                const a4HeightPx = isLandscape ? 794 : 1121;
-                const a4WidthPx = isLandscape ? 1122 : 794;
+                const { width: a4WidthPx, height: a4HeightPx } = getCoverPageDimensions();
                 scaleWrapper.style.height = `${Math.ceil(a4HeightPx * currentZoom)}px`;
                 scaleWrapper.style.width = `${Math.ceil(a4WidthPx * currentZoom)}px`;
             }
@@ -3118,7 +3418,7 @@
         }
 
         function changeZoom(delta) {
-            currentZoom = Math.min(Math.max(0.25, currentZoom + delta), 1.6);
+            currentZoom = Math.min(Math.max(0.20, currentZoom + delta), 1.6);
             applyZoom();
         }
 
@@ -3135,8 +3435,7 @@
             const previewOuter = document.querySelector('.preview-outer');
             if (previewOuter) {
                 const isMobile = window.innerWidth < 768;
-                const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
-                
+
                 // Read exact computed styles to guarantee no overflow
                 const compStyle = window.getComputedStyle(previewOuter);
                 const padLeft = parseFloat(compStyle.paddingLeft) || (isMobile ? 12 : 24);
@@ -3149,14 +3448,12 @@
                 const availableWidth = Math.max(80, previewOuter.clientWidth - padLeft - padRight - safetyBuffer);
                 const availableHeight = Math.max(120, previewOuter.clientHeight - padTop - padBottom - safetyBuffer);
 
-                const isLandscape = currentOrientation === 'landscape';
-                const a4WidthPx = isLandscape ? 1122 : 794;
-                const a4HeightPx = isLandscape ? 794 : 1121;
+                const { width: a4WidthPx, height: a4HeightPx } = getCoverPageDimensions();
 
                 let scaleX = availableWidth / a4WidthPx;
                 let scaleY = availableHeight / a4HeightPx;
 
-                // Scale to fit BOTH width and height so 1-page fit never overflows or needs a scrollbar
+                // Scale to fit BOTH width and height so 1-page fit fits cleanly on every viewport
                 let fitScale = Math.min(scaleX, scaleY, 0.96);
                 fitScale = Math.max(0.18, Math.min(fitScale, 1.4));
                 currentZoom = Number(fitScale.toFixed(2));
@@ -3165,7 +3462,7 @@
         }
 
         let resizeDebounceTimer = null;
-        window.addEventListener('resize', () => {
+        function handleViewportResize() {
             clearTimeout(resizeDebounceTimer);
             resizeDebounceTimer = setTimeout(() => {
                 autoFitZoom();
@@ -3182,12 +3479,19 @@
                         previewPanel.classList.add('flex');
                         previewPanel.style.display = '';
                     }
+                } else if (typeof activeMobileTab !== 'undefined') {
+                    switchMobileTab(activeMobileTab);
                 }
             }, 100);
-        });
+        }
+
+        window.addEventListener('resize', handleViewportResize);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', handleViewportResize);
+        }
 
         window.addEventListener('orientationchange', () => {
-            setTimeout(autoFitZoom, 200);
+            setTimeout(handleViewportResize, 200);
         });
 
         // Theme and Style Changes (Direct CSS Variable Injection)
@@ -4405,6 +4709,34 @@
             saveState();
         }
 
+        function toggleTitleCaseMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('title-case-dropdown-menu');
+            const btn = document.getElementById('title-case-dropdown-btn');
+            if (!menu) return;
+            const isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            if (btn) btn.setAttribute('aria-expanded', String(!isOpen));
+        }
+
+        function closeTitleCaseMenu() {
+            const menu = document.getElementById('title-case-dropdown-menu');
+            const btn = document.getElementById('title-case-dropdown-btn');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('title-case-dropdown');
+            if (wrap && !wrap.contains(e.target)) {
+                closeTitleCaseMenu();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeTitleCaseMenu();
+        });
+
         function formatInputFieldCase(inputId, style, notify = true) {
             const el = document.getElementById(inputId);
             if (!el || !el.value.trim()) return;
@@ -4617,10 +4949,10 @@
                     toastIcon.innerHTML = TOAST_ICONS[iconType] || TOAST_ICONS.info;
                 }
                 toastMsg.innerText = msg;
-                toast.classList.remove('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-24', 'opacity-0');
                 if (toastTimer) clearTimeout(toastTimer);
                 toastTimer = setTimeout(() => {
-                    toast.classList.add('translate-y-20', 'opacity-0');
+                    toast.classList.add('translate-y-24', 'opacity-0');
                 }, 3000);
             }
         }
@@ -5338,7 +5670,7 @@
 
             if (!document.getElementById('in-date')?.value) { updateDateDisplay(''); }
             autoFitZoom();
-            refreshSaveModeUI();
+            if (typeof refreshSaveModeUI === 'function') refreshSaveModeUI();
 
             // Background silent sync from RU Portal
             setTimeout(() => {
@@ -5346,24 +5678,162 @@
             }, 600);
         });
 
-        // Unregister any old Service Workers & clear caches
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then((registrations) => {
-                for (const registration of registrations) {
-                    registration.unregister();
+        // Register Service Worker for PWA & Offline Support
+        if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => {
+                    console.log('SW registration note:', err);
+                });
+            });
+        }
+
+        // ==========================================
+        // Universal Cross-Platform PWA & Modal Logic
+        // ==========================================
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isMac = /Macintosh|MacIntel|MacPPC|Mac68K/.test(navigator.userAgent);
+        const isAndroid = /Android/.test(navigator.userAgent);
+        const isLinux = /Linux/.test(navigator.userAgent) && !isAndroid;
+        const isWindows = /Win32|Win64|Windows|WinCE/.test(navigator.userAgent);
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        function getDetectedPlatform() {
+            if (isIOS) return 'ios';
+            if (isAndroid) return 'android';
+            if (isMac) return 'mac';
+            if (isLinux) return 'linux';
+            return 'windows';
+        }
+
+        function shouldHideInstallButton() {
+            return isStandalone || isEmbeddedInParentApp() || isNativeMobileEnvironment();
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const directBox = document.getElementById('box-direct-install');
+            if (directBox) directBox.classList.remove('hidden');
+            const installBtn = document.getElementById('btn-pwa-install');
+            if (installBtn && !shouldHideInstallButton()) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+        });
+
+        // Hide install button when running in standalone/embedded/native mode
+        window.addEventListener('DOMContentLoaded', () => {
+            if (shouldHideInstallButton()) {
+                const installBtn = document.getElementById('btn-pwa-install');
+                if (installBtn) installBtn.classList.add('hidden');
+            }
+        });
+
+        function openInstallModalOrPrompt(forceDirect) {
+            if (forceDirect && deferredPrompt) {
+                executeDirectInstall();
+                return;
+            }
+
+            const modal = document.getElementById('modal-install-app');
+            if (!modal) return;
+
+            const directBox = document.getElementById('box-direct-install');
+            if (directBox) {
+                if (deferredPrompt) {
+                    directBox.classList.remove('hidden');
+                } else {
+                    directBox.classList.add('hidden');
                 }
-            }).catch(() => {});
-            if ('caches' in window) {
-                caches.keys().then((keys) => {
-                    keys.forEach((key) => caches.delete(key));
-                }).catch(() => {});
+            }
+
+            switchInstallTab(getDetectedPlatform());
+
+            if (typeof modal.showModal === 'function') {
+                if (!modal.open) modal.showModal();
+            } else {
+                modal.setAttribute('open', '');
             }
         }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('modal-install-app');
+            if (!modal) return;
+            if (typeof modal.close === 'function') {
+                if (modal.open) modal.close();
+            } else {
+                modal.removeAttribute('open');
+            }
+        }
+
+        // Light-dismiss fallback for browsers without native <dialog closedby="any">
+        (function setupInstallDialogLightDismiss() {
+            const modal = document.getElementById('modal-install-app');
+            if (!modal) return;
+            if (!('closedBy' in HTMLDialogElement.prototype)) {
+                const isOutside = (e) => {
+                    const r = modal.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let pressedOutside = false;
+                modal.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+                modal.addEventListener('pointerup', (e) => {
+                    if (pressedOutside && isOutside(e)) closeInstallModal();
+                });
+            }
+        })();
+
+        function switchInstallTab(platform) {
+            const tabs = ['android', 'ios', 'windows', 'mac', 'linux'];
+            tabs.forEach(p => {
+                const btn = document.getElementById('tab-btn-' + p);
+                const panel = document.getElementById('install-panel-' + p);
+                if (btn) {
+                    if (p === platform) {
+                        btn.className = 'install-tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-md cursor-pointer whitespace-nowrap';
+                        btn.setAttribute('aria-selected', 'true');
+                    } else {
+                        btn.className = 'install-tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 cursor-pointer whitespace-nowrap';
+                        btn.setAttribute('aria-selected', 'false');
+                    }
+                }
+                if (panel) {
+                    panel.classList.toggle('hidden', p !== platform);
+                }
+            });
+        }
+
+        async function executeDirectInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('App Successfully Installed!', 'success');
+                    closeInstallModal();
+                    const installBtn = document.getElementById('btn-pwa-install');
+                    if (installBtn) installBtn.classList.add('hidden');
+                }
+                deferredPrompt = null;
+                const directBox = document.getElementById('box-direct-install');
+                if (directBox) directBox.classList.add('hidden');
+            } else {
+                showToast('ব্রাউজারের নির্দেশনা অনুযায়ী Add to Home screen বা Install করুন', 'info');
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            const installBtn = document.getElementById('btn-pwa-install');
+            if (installBtn) installBtn.classList.add('hidden');
+            closeInstallModal();
+            showToast('Cover Page Generator App Installed!', 'success');
+        });
     </script>
 
     <!-- 1. PDF Generation Progress Modal -->
-    <div id="pdf-progress-modal" class="fixed inset-0 z-[120] hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl text-slate-100 animate-in fade-in zoom-in-95 duration-200">
+    <div id="pdf-progress-modal" class="fixed inset-0 z-[120] hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-5 sm:p-6 max-w-sm w-full max-h-[90dvh] overflow-y-auto text-center shadow-2xl text-slate-100 animate-in fade-in zoom-in-95 duration-200">
             <div class="relative w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                 <div class="absolute inset-0 rounded-full border-4 border-slate-800"></div>
                 <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-emerald-500 border-r-teal-400 animate-spin"></div>
@@ -5385,8 +5855,8 @@
     </div>
 
     <!-- 2. PDF Download Success Notification Modal (with 'Open PDF' Button) -->
-    <div id="pdf-success-modal" class="fixed inset-0 z-[120] hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl text-slate-100 animate-in fade-in zoom-in-95 duration-200">
+    <div id="pdf-success-modal" class="fixed inset-0 z-[120] hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 sm:p-6 max-w-sm w-full max-h-[90dvh] overflow-y-auto text-center shadow-2xl text-slate-100 animate-in fade-in zoom-in-95 duration-200">
             <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/40 shadow-lg shadow-emerald-950/50">
                 <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
